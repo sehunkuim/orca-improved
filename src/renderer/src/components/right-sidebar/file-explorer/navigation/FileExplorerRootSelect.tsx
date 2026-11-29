@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger
@@ -17,6 +18,8 @@ export type FileExplorerRootSelectProps = {
   options: ExplorerRootOption[]
   value: string
   onValueChange: (value: string) => void
+  focusFolder?: { label: string; select: () => void }
+  browseFolder?: () => void
   disabled: boolean
 }
 
@@ -24,10 +27,14 @@ export function FileExplorerRootSelect({
   options,
   value,
   onValueChange,
-  disabled
+  disabled,
+  focusFolder,
+  browseFolder
 }: FileExplorerRootSelectProps): React.JSX.Element {
   const t = useTranslate()
-  const fullRootLabel = t('fileExplorer.root.full', 'Repository root')
+  const fullRootLabel =
+    options.find((option) => option.value === FILE_EXPLORER_FULL_ROOT)?.label ??
+    t('fileExplorer.root.full', 'Repository root')
   const atRoot = value === FILE_EXPLORER_FULL_ROOT
   const selectedLabel = atRoot
     ? fullRootLabel
@@ -93,6 +100,17 @@ export function FileExplorerRootSelect({
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
+          {focusFolder && (
+            <DropdownMenuItem onSelect={focusFolder.select}>
+              {t('fileExplorer.focusFolder', 'Focus folder')}{' '}
+              <span className="truncate font-mono">{focusFolder.label}</span>
+            </DropdownMenuItem>
+          )}
+          {browseFolder && (
+            <DropdownMenuItem onSelect={browseFolder}>
+              {t('fileExplorer.browseFolder', 'Browse folder…')}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </nav>

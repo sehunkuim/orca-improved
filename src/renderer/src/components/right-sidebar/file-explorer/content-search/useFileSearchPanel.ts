@@ -34,7 +34,10 @@ export type FileSearchPanelModel = {
   focusQueryInput: () => void
 }
 
-export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearchPanelModel {
+export function useFileSearchPanel(
+  explorerView: 'files' | 'search',
+  displayRootPath: string | null
+): FileSearchPanelModel {
   const activeWorktree = useActiveWorktree()
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
   const openFile = useAppStore((s) => s.openFile)
@@ -100,6 +103,7 @@ export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearch
   const { executeSearch, cancelPendingSearch } = useFileSearchRunner({
     activeWorktreeId,
     worktreePath,
+    displayRootPath,
     updateActiveSearchState
   })
 
@@ -140,7 +144,7 @@ export function useFileSearchPanel(explorerView: 'files' | 'search'): FileSearch
 
   const isCurrentOwner = useFileSearchScope({
     activeWorktreeId,
-    worktreePath,
+    worktreePath: displayRootPath,
     explorerView,
     executeSearch,
     cancelPendingSearch,

@@ -64,6 +64,7 @@ export function buildRuntimeSessionPlaceholders({
         ...nextRepos,
         {
           id: parsed.repoId,
+          sessionPlaceholder: true,
           path: parsed.worktreePath,
           displayName: getPathDisplayName(parsed.worktreePath, parsed.repoId),
           badgeColor: DEFAULT_REPO_BADGE_COLOR,
@@ -78,6 +79,7 @@ export function buildRuntimeSessionPlaceholders({
       continue
     }
     const placeholder: Worktree = {
+      sessionPlaceholder: true,
       id: worktreeId,
       repoId: parsed.repoId,
       ...runtimePlaceholderOwner(nextRepos, parsed.repoId, hostId),

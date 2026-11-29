@@ -1,4 +1,10 @@
-import { getRuntimeFileListTarget, useKeyedExcludeRequest } from './quick-open-file-list-target'
+import {
+  getRuntimeFileListTarget,
+  resolveFileListDirectory,
+  type RuntimeFileListState,
+  type RuntimeFileListRequest,
+  useKeyedExcludeRequest
+} from './quick-open-file-list-target'
 
 import {
   mergeQuickOpenRecentCandidates,
@@ -21,6 +27,7 @@ import {
   nextCappedLocalListing,
   type CappedLocalListing
 } from '@/components/file-actions/quick-open/quick-open-capped-local-listing'
+import { listRuntimeFolderInventory } from '@/runtime/files/search/runtime-folder-inventory'
 import { useAppStore } from '@/store'
 import { useFileListWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import { useWorktreesForRepo } from '@/store/slices/worktrees/listing/use-worktree-catalog'
@@ -32,21 +39,12 @@ import {
 } from '@/components/right-sidebar/file-explorer/navigation/file-explorer-operation-owner'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 
-export type RuntimeFileListState = {
-  files: string[]
-  loading: boolean
-  loadError: string | null
-  recentError?: string | null
-  truncated?: boolean
-  operationOwner?: FileExplorerOperationOwner
-}
+export type { RuntimeFileListState } from './quick-open-file-list-target'
 
 /** Files settled for one request key; local listings key without the query, so they answer every query. */
-type RuntimeFileListing = {
+type RuntimeFileListing = Pick<RuntimeFileListState, 'files' | 'recentError'> & {
   requestKey: string
-  files: string[]
   truncated: boolean
-  recentError?: string | null
 }
 
 const NO_LISTING: RuntimeFileListing = { requestKey: '', files: [], truncated: false }
@@ -60,23 +58,18 @@ export function useRuntimeFileListForWorktree({
   enabled,
   worktreeId,
   query,
+  directory,
+  refreshRevision = 0,
   hostFilterWhenCapped = false,
   recentPaths
-}: {
-  enabled: boolean
-  worktreeId: string | null
-  query?: string
-  recentPaths?: readonly string[]
-  /** When a local listing hits its cap, re-list with `query` applied as the Explorer name filter on the host. */
-  hostFilterWhenCapped?: boolean
-}): RuntimeFileListState {
+}: RuntimeFileListRequest): RuntimeFileListState {
   // Why: folder workspaces live in the known-worktree catalog, not worktreesByRepo.
   const worktree = useFileListWorktree(worktreeId)
   const worktreePath = worktree?.path ?? null
   const repoWorktrees = useWorktreesForRepo(worktree?.repoId ?? null)
   const [listing, setListing] = useState(NO_LISTING)
   const [loadingRequest, setLoadingRequest] = useState({ requestKey: '', loading: false })
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ requestKey: string; message: string } | null>(null)
   const [cappedLocalListing, setCappedLocalListing] = useState<CappedLocalListing | null>(null)
   const [listedOperationOwner, setListedOperationOwner] = useState<FileExplorerOperationOwner>({
     kind: 'unresolved'
@@ -93,7 +86,6 @@ export function useRuntimeFileListForWorktree({
   const operationOwnerRef = useRef(operationOwner)
   operationOwnerRef.current = operationOwner
   const operationRoute = getFileExplorerOperationRoute(operationOwner)
-  const operationRouteAvailable = operationRoute !== null
   const connectionId = operationRoute?.connectionId
   const runtimeEnvironmentId =
     operationOwner.kind === 'runtime' ? operationOwner.environmentId : null
@@ -104,14 +96,22 @@ export function useRuntimeFileListForWorktree({
     activeTargetStatus === 'connecting' ||
     activeTargetStatus === 'deploying-relay' ||
     activeTargetStatus === 'reconnecting'
+  const { scope, valid, scopedDirectory, listRoot } = resolveFileListDirectory(
+    worktreePath,
+    directory,
+    runtimeEnvironmentId !== null
+  )
+  const operationRouteAvailable = operationRoute !== null && valid
   const usesRuntimePathSearch =
-    (runtimeEnvironmentId !== null || connectionId !== undefined) && query !== undefined
+    !(scope && runtimeEnvironmentId) &&
+    (runtimeEnvironmentId !== null || connectionId !== undefined) &&
+    query !== undefined
   const remoteQuery = usesRuntimePathSearch ? query.trim() : ''
   const remoteQueryTooLarge = usesRuntimePathSearch && isQuickOpenRemoteQueryTooLarge(remoteQuery)
   const includeIgnored = useAppStore((state) => state.settings?.showGitIgnoredFiles ?? true)
   const followSymlinks = useAppStore((state) => state.settings?.followSymlinkedDirectories ?? false)
   const recentKey = JSON.stringify(recentPaths ?? [])
-  const listingKey = `${worktreePath ?? ''}\n${operationOwnerKey}\n${excludeRequest.key}\n${includeIgnored}\n${followSymlinks}\n${activeTargetStatus ?? ''}`
+  const listingKey = `${worktreePath ?? ''}\n${directory ?? ''}\n${refreshRevision}\n${operationOwnerKey}\n${excludeRequest.key}\n${includeIgnored}\n${followSymlinks}\n${activeTargetStatus ?? ''}`
   // Why: a capped listing can omit matches, so only then pay for a host scan per query.
   const hostNameFilter =
     hostFilterWhenCapped &&
@@ -145,13 +145,17 @@ export function useRuntimeFileListForWorktree({
     if (!target.canList || !worktreeId || !worktreePath || !operationRouteAvailable) {
       setListing(NO_LISTING)
       setListedOperationOwner({ kind: 'unresolved' })
-      setLoadError(!operationRouteAvailable ? getFileExplorerOwnerUnresolvedMessage() : null)
+      setFailure(
+        !operationRouteAvailable
+          ? { requestKey, message: getFileExplorerOwnerUnresolvedMessage() }
+          : null
+      )
       setLoadingRequest({ requestKey, loading: false })
       return
     }
 
     let cancelled = false
-    setLoadError(null)
+    setFailure(null)
 
     if (usesRuntimePathSearch && remoteQueryTooLarge) {
       setListing(NO_LISTING)
@@ -169,7 +173,7 @@ export function useRuntimeFileListForWorktree({
     const requestContext = {
       target: runtimeTargetForOwnerEnvironment(runtimeEnvironmentId),
       worktreeId,
-      worktreePath,
+      worktreePath: listRoot,
       connectionId
     }
 
@@ -178,7 +182,7 @@ export function useRuntimeFileListForWorktree({
         includeIgnored,
         ...(includeIgnored === false ? { allowLegacyIncludeIgnored: true } : {}),
         followSymlinks,
-        rootPath: worktreePath,
+        rootPath: listRoot ?? worktreePath,
         excludePaths,
         requestToken,
         maxResults: QUICK_OPEN_LISTING_MAX_RESULTS,
@@ -190,24 +194,31 @@ export function useRuntimeFileListForWorktree({
         truncated: files.length >= QUICK_OPEN_LISTING_MAX_RESULTS
       }))
     const request =
-      usesRuntimePathSearch && remoteQuery.length > 0
-        ? debounceRuntimeFileRequest(120, requestAbortController.signal, () =>
-            searchRuntimeFilePaths(requestContext, {
-              includeIgnored,
-              ...(includeIgnored === false ? { allowLegacyIncludeIgnored: true } : {}),
-              followSymlinks,
-              query: remoteQuery,
-              limit: 32,
-              excludePaths,
-              ...(connectionId ? { requestToken } : {}),
-              signal: requestAbortController.signal
-            })
+      directory && scope && runtimeEnvironmentId
+        ? listRuntimeFolderInventory(
+            requestContext,
+            directory,
+            excludePaths ?? [],
+            requestAbortController.signal
           )
-        : hostNameFilter
+        : usesRuntimePathSearch && remoteQuery.length > 0
           ? debounceRuntimeFileRequest(120, requestAbortController.signal, () =>
-              listFiles(hostNameFilter)
+              searchRuntimeFilePaths(requestContext, {
+                includeIgnored,
+                ...(includeIgnored === false ? { allowLegacyIncludeIgnored: true } : {}),
+                followSymlinks,
+                query: remoteQuery,
+                limit: 32,
+                excludePaths,
+                ...(connectionId ? { requestToken } : {}),
+                signal: requestAbortController.signal
+              })
             )
-          : listFiles()
+          : hostNameFilter
+            ? debounceRuntimeFileRequest(120, requestAbortController.signal, () =>
+                listFiles(hostNameFilter)
+              )
+            : listFiles()
 
     void request
       .then((result) => {
@@ -216,7 +227,11 @@ export function useRuntimeFileListForWorktree({
         }
         const publish = (next: typeof result & { recentError?: string }): void => {
           if (!cancelled) {
-            setListing({ requestKey, ...next })
+            setListing({
+              requestKey,
+              ...next,
+              files: scopedDirectory ? next.files.map((file) => `${scope}/${file}`) : next.files
+            })
             setListedOperationOwner(requestOperationOwner)
           }
         }
@@ -260,7 +275,7 @@ export function useRuntimeFileListForWorktree({
           setCappedLocalListing((current) => current && { ...current, hostFilterFailed: true })
         } else if (!cancelled) {
           setListing(NO_LISTING)
-          setLoadError(cleanRuntimeFileListError(error))
+          setFailure({ requestKey, message: cleanRuntimeFileListError(error) })
         }
       })
 
@@ -287,6 +302,10 @@ export function useRuntimeFileListForWorktree({
     listingKey,
     runtimeEnvironmentId,
     target.canList,
+    directory,
+    scopedDirectory,
+    listRoot,
+    scope,
     worktreeId,
     worktreePath,
     remoteQuery,
@@ -297,7 +316,7 @@ export function useRuntimeFileListForWorktree({
   return {
     files: currentListing.files,
     loading: loading || connectionPending,
-    loadError,
+    loadError: failure?.requestKey === requestKey ? failure.message : null,
     truncated: currentListing.truncated,
     recentError: currentListing.recentError,
     operationOwner: listedOperationOwner

@@ -1,5 +1,9 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import {
+  canReuseLocalWslAlias,
+  isSameEditorOwner
+} from '@/store/slices/editor/file-ids/editor-file-ids'
 import type { AppState } from '@/store/types'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import { findFirstIndexedWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
@@ -41,7 +45,7 @@ function focusEditorContent(): void {
 /** Open a local log read-only via external-file openFile; preserve existing writable authority and never redirect to a remote host. */
 export async function openAiVaultSessionLogInOrca(
   session: AiVaultLogSession,
-  options: { notifyMissingWorkspace?: boolean } = {}
+  options: { notifyMissingWorkspace?: boolean; requireReadOnly?: boolean } = {}
 ): Promise<boolean> {
   const filePath = aiVaultSessionLogFilePath(session)
   // Silently reject unavailable paths; UI gating should already withhold them.
@@ -65,12 +69,16 @@ export async function openAiVaultSessionLogInOrca(
   // View Log must preserve existing writable tabs; null runtime ownership matches the local tab it opens.
   const existingWritableTab = state.openFiles.find(
     (file) =>
-      file.filePath === filePath &&
       file.mode === 'edit' &&
-      file.worktreeId === worktreeId &&
-      (file.runtimeEnvironmentId ?? null) === null &&
-      file.readOnly !== true
+      isSameEditorOwner(file, worktreeId, null) &&
+      file.readOnly !== true &&
+      (file.filePath === filePath ||
+        canReuseLocalWslAlias(state, file, { worktreeId, filePath }, null))
   )
+
+  if (options.requireReadOnly && existingWritableTab) {
+    return false
+  }
 
   state.openFile(
     {

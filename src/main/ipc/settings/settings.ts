@@ -49,17 +49,17 @@ import {
 } from '../../../shared/app-lifecycle/computer-awake-mode'
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { applySessionSearchSettingsChange } from '../../ai-vault-search/session-search-enablement'
-import { getRuntimeEnvironmentRegistryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'
+import { getRuntimeEnvironmentRegistryRoot as registryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'
 
 const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
-const registryRoot = getRuntimeEnvironmentRegistryRoot
 
 // Electron menus do not react to settings; rebuild appearance checkboxes after writes.
 const APPEARANCE_MENU_KEYS: readonly (keyof GlobalSettings)[] = [
   'showTasksButton',
   'showAutomationsButton',
   'showMobileButton',
-  'showTitlebarAppName'
+  'showTitlebarAppName',
+  'workspaceSidebarPosition'
 ]
 
 export function registerSettingsHandlers(

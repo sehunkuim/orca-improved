@@ -1,6 +1,28 @@
+import type { FileExplorerOperationOwner } from '@/components/right-sidebar/file-explorer/tree/file-explorer-types'
+import { getRelativePathInsideRoot } from '@/lib/path'
 import { useState } from 'react'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { getNestedWorktreeExcludePaths } from './quick-open-nested-worktrees'
+
+export type RuntimeFileListRequest = {
+  enabled: boolean
+  directory?: string | null
+  refreshRevision?: number
+  worktreeId: string | null
+  query?: string
+  recentPaths?: readonly string[]
+  /** When a local listing hits its cap, re-list with `query` applied as the Explorer name filter on the host. */
+  hostFilterWhenCapped?: boolean
+}
+
+export type RuntimeFileListState = {
+  files: string[]
+  loading: boolean
+  loadError: string | null
+  recentError?: string | null
+  truncated?: boolean
+  operationOwner?: FileExplorerOperationOwner
+}
 
 export type NestedWorktreeExcludeRequest = {
   paths: string[]
@@ -11,6 +33,19 @@ export type RuntimeFileListTarget = {
   canList: boolean
   excludeRequest: NestedWorktreeExcludeRequest
   worktreePath: string | null
+}
+
+export function resolveFileListDirectory(
+  workspace: string | null,
+  directory: string | null | undefined,
+  paired: boolean
+) {
+  const scope = directory ? getRelativePathInsideRoot(directory, workspace) : null
+  const valid =
+    !directory ||
+    (scope !== null && !scope.split(/[\\/]/).some((part) => part === '.' || part === '..'))
+  const scopedDirectory = scope && !paired ? directory : null
+  return { scope, valid, scopedDirectory, listRoot: scopedDirectory ?? workspace }
 }
 
 export function getRuntimeFileListTarget(

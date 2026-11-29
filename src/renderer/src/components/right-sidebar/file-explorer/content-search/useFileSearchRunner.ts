@@ -1,7 +1,12 @@
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { translate } from '@/i18n/i18n'
 import { useCallback, useEffect, useRef } from 'react'
-import { getConnectionId } from '@/lib/workspace/ownership/connection-context'
+import { getRelativePathInsideRoot } from '@/lib/path'
+import {
+  captureFileExplorerOperationGuard,
+  getFileExplorerOperationOwner
+} from '../navigation/file-explorer-operation-owner'
+import { scopedSearchPatterns } from './file-search-include-pattern'
 import {
   createFileSearchResultOwner,
   type FileSearchResultOwner
@@ -18,7 +23,6 @@ import {
 } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { isTwinWorkspace } from '@/lib/workspace/ownership/resolve-owner'
 import type { SearchResult } from '../../../../../../shared/file-search/code-search-types'
-import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { runWithFinally } from '@/lib/run-with-finally'
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -33,6 +37,7 @@ type UpdateSearchState = (updates: {
 
 type UseFileSearchRunnerArgs = {
   activeWorktreeId: string | null
+  displayRootPath: string | null
   worktreePath: string | null
   updateActiveSearchState: UpdateSearchState
 }
@@ -40,6 +45,7 @@ type UseFileSearchRunnerArgs = {
 export function useFileSearchRunner({
   activeWorktreeId,
   worktreePath,
+  displayRootPath,
   updateActiveSearchState
 }: UseFileSearchRunnerArgs): {
   executeSearch: (query: string) => void
@@ -86,7 +92,7 @@ export function useFileSearchRunner({
         searchTimerRef.current = null
       }
 
-      if (!worktreePath || !activeWorktreeId || ownerIsTwin) {
+      if (!worktreePath || !displayRootPath || !activeWorktreeId || ownerIsTwin) {
         updateActiveSearchState({ results: null, resultOwner: null, loading: false })
         return
       }
@@ -102,7 +108,7 @@ export function useFileSearchRunner({
         updateActiveSearchState({
           results: createEmptyRuntimeFileSearchResult(),
           resultOwner: createFileSearchResultOwner(activeWorktreeId, runtimeEnvironmentId, {
-            rootPath: worktreePath,
+            rootPath: displayRootPath,
             executionHostId
           }),
           loading: false
@@ -115,12 +121,13 @@ export function useFileSearchRunner({
         return
       }
 
+      const owner = getFileExplorerOperationOwner(activeWorktreeId)
       updateActiveSearchState({ loading: true })
       searchTimerRef.current = setTimeout(async () => {
         searchTimerRef.current = null
         // Results outlive navigation; clicks must retain the route that produced them.
         const resultOwner = createFileSearchResultOwner(activeWorktreeId, runtimeEnvironmentId, {
-          rootPath: worktreePath,
+          rootPath: displayRootPath,
           executionHostId
         })
         const controller = new AbortController()
@@ -129,7 +136,7 @@ export function useFileSearchRunner({
           async () => {
             try {
               const state = useAppStore.getState()
-              const connectionId = getConnectionId(activeWorktreeId) ?? undefined
+              const guard = captureFileExplorerOperationGuard(activeWorktreeId, owner)
               const activeSearchState = state.fileSearchStateByWorktree[activeWorktreeId]
               if (
                 getRuntimeFileSearchRejectedField({
@@ -149,25 +156,38 @@ export function useFileSearchRunner({
               }
               const results = await searchRuntimeFiles(
                 {
-                  target: runtimeTargetForOwnerEnvironment(runtimeEnvironmentId),
+                  ...guard.route,
                   worktreeId: activeWorktreeId,
-                  worktreePath,
-                  connectionId
+                  worktreePath
                 },
                 {
                   query,
-                  rootPath: worktreePath,
+                  rootPath: displayRootPath,
                   caseSensitive: activeSearchState?.caseSensitive ?? false,
                   wholeWord: activeSearchState?.wholeWord ?? false,
                   useRegex: activeSearchState?.useRegex ?? false,
-                  includePattern: activeSearchState?.includePattern || undefined,
-                  excludePattern: activeSearchState?.excludePattern || undefined,
+                  ...scopedSearchPatterns(
+                    worktreePath,
+                    displayRootPath,
+                    guard.route.target.kind === 'environment',
+                    activeSearchState?.includePattern,
+                    activeSearchState?.excludePattern
+                  ),
                   maxResults: SEARCH_MAX_RESULTS
                 },
                 controller.signal
               )
               if (latestSearchIdRef.current === searchId) {
-                updateActiveSearchState({ results, resultOwner })
+                guard.assertCurrent()
+                const files = results.files.flatMap((file) => {
+                  const relativePath = getRelativePathInsideRoot(file.filePath, worktreePath)
+                  return relativePath &&
+                    !relativePath.split(/[\\/]/).includes('..') &&
+                    getRelativePathInsideRoot(file.filePath, displayRootPath)
+                    ? [{ ...file, relativePath }]
+                    : []
+                })
+                updateActiveSearchState({ results: { ...results, files }, resultOwner })
               }
             } catch (err) {
               if (controller.signal.aborted) {
@@ -200,6 +220,7 @@ export function useFileSearchRunner({
       activeWorktreeId,
       updateActiveSearchState,
       worktreePath,
+      displayRootPath,
       executionHostId,
       runtimeEnvironmentId,
       ownerIsTwin
@@ -208,7 +229,7 @@ export function useFileSearchRunner({
 
   useEffect(
     () => cancelPendingSearch,
-    [cancelPendingSearch, worktreePath, executionHostId, runtimeEnvironmentId]
+    [cancelPendingSearch, worktreePath, displayRootPath, executionHostId, runtimeEnvironmentId]
   )
 
   return { executeSearch, cancelPendingSearch }

@@ -57,7 +57,8 @@ export function selectVisibleSidebarWorktrees({
 
   let all = filterWorkspaceRows(rows, filters, {
     ...facts,
-    isArchived: (row) => facts.isArchived(row) || isWorktreeRetiredByRemoval(row)
+    isArchived: (row) =>
+      row.sessionPlaceholder === true || facts.isArchived(row) || isWorktreeRetiredByRemoval(row)
   })
 
   if (forcedVisibleWorktreeIds && forcedVisibleWorktreeIds.length > 0) {
@@ -121,7 +122,7 @@ function withoutHiddenProjectRows(
 ): ReadonlyMap<string, Worktree> {
   let kept: Map<string, Worktree> | null = null
   for (const [identity, worktree] of rows) {
-    if (facts.isInHiddenProject(worktree)) {
+    if (worktree.sessionPlaceholder || facts.isInHiddenProject(worktree)) {
       kept ??= new Map(rows)
       kept.delete(identity)
     }

@@ -8387,7 +8387,13 @@
           "d2b4ddbea0": "Mostrar botón de Orca Mobile",
           "657a7230a2": "Fuente IDE",
           "95a5581f66": "Minimizar a la bandeja al cerrar",
-          "e90c5d745a": "Ventana y barra lateral"
+          "e90c5d745a": "Ventana y barra lateral",
+          "workspaceSidebarPosition": {
+            "title": "Posición de la lista de espacios de trabajo",
+            "rowDescription": "Elige el borde para la lista de espacios de trabajo. El Explorador, los Agentes y el Control de código fuente se mueven al borde opuesto.",
+            "left": "Izquierda",
+            "right": "Derecha"
+          }
         },
         "AutoRenameBranchFromWorkSetting": {
           "1626524572": "Nautilus",
@@ -10570,7 +10576,17 @@
             "c29089716e": "Uso de Kimi",
             "96e32c1118": "Uso de MiniMax",
             "e8d2710689": "Uso de Muse",
-            "aff6e6afdf": "Fuente IDE"
+            "aff6e6afdf": "Fuente IDE",
+            "workspaceSidebarPosition": {
+              "title": "Posición de la lista de espacios de trabajo",
+              "description": "Elige el borde para la lista de espacios de trabajo. El Explorador, los Agentes y el Control de código fuente se mueven al borde opuesto.",
+              "position": "posición",
+              "swap": "intercambiar",
+              "left": "izquierda",
+              "right": "derecha",
+              "explorer": "explorador",
+              "layout": "diseño"
+            }
           }
         },
         "auto": {
@@ -15817,7 +15833,6 @@
             "showDetails": "Mostrar detalles",
             "moreSessionActions": "Más acciones de sesión",
             "moreActions": "Más acciones",
-            "noPreviewAvailable": "No hay vista previa de conversación disponible",
             "dragToResume": "Arrastra para reanudar en una pestaña nueva",
             "userRole": "Tú",
             "agentRole": "Agente",
@@ -24530,12 +24545,10 @@
       "label": "Raíz del explorador",
       "full": "Raíz del repositorio",
       "back": "Volver a {{path}}",
-      "searchScope": "Ámbito: archivos del espacio de trabajo",
       "retry": "Reintentar",
       "sparseStatus": "Checkout disperso",
       "scopeDetails": "Acerca del alcance del checkout disperso",
       "scopeExplanation": "El selector de carpetas cambia lo que ves, no los archivos del checkout. La raíz del repositorio incluye los archivos presentes en la raíz y en las carpetas superiores.",
-      "searchExplanation": "Nombres filtra la carpeta que estás viendo. Contenido busca en todo el espacio de trabajo. No se buscan los archivos omitidos por el checkout disperso.",
       "findInFolder": "Buscar en {{path}}",
       "folderLoadError": "No se pudo cargar esta carpeta:",
       "emptyFolder": "No hay archivos en esta carpeta"
@@ -25187,6 +25200,7 @@
     }
   },
   "sessionHistory": {
+    "unavailableInWorkspace": "Esta sesión no se puede reanudar en este espacio de trabajo y no hay una transcripción de solo lectura disponible.",
     "status": {
       "checking": "De cheques…",
       "error": "No se pudo comprobar el estado. Reintentando…",

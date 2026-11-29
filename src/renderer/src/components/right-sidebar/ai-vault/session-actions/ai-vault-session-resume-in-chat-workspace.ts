@@ -33,14 +33,11 @@ import {
 
 export function resolveAiVaultSessionResumeInChatForWorkspace(args: {
   session: AiVaultSession
-  resumeState: AiVaultSessionResumeState
-  activeWorkspaceId: string | null
+  targetWorkspaceId: string | null
   targetState: AiVaultSessionResumeTargetState
   settings: AgentSessionStructuredFeasibilityRequest['settings']
 }): AiVaultResumeInChatEligibility {
-  const targetWorkspaceId = args.resumeState.usesSessionWorktree
-    ? args.resumeState.worktreeId
-    : (args.resumeState.worktreeId ?? args.activeWorkspaceId)
+  const { targetWorkspaceId } = args
   const targetWorkspacePath = targetWorkspaceId
     ? resolveAiVaultTargetWorkspacePath(args.targetState, targetWorkspaceId)
     : null
@@ -101,8 +98,9 @@ export function resolveAiVaultHistoryRowResume(
     resumeState,
     resumeInChat: resolveAiVaultSessionResumeInChatForWorkspace({
       session: args.session,
-      resumeState,
-      activeWorkspaceId: args.activeWorktreeId,
+      targetWorkspaceId: resumeState.usesSessionWorktree
+        ? resumeState.worktreeId
+        : (resumeState.worktreeId ?? args.activeWorktreeId),
       targetState: args.targetState,
       settings
     })

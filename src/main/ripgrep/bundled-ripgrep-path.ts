@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
@@ -81,9 +82,26 @@ export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
   const os = options.wsl ? 'linux' : process.platform
   const platform = toBundledRipgrepPlatform(os, process.arch)
   const resolved = platform ? resolveBundledRipgrepPath(platform) : null
-  if (resolved) {
-    return resolved
+  return resolved ?? missingRipgrepCommand(os, platform)
+}
+
+export async function bundledRipgrepCommandAsync(options: { wsl?: boolean } = {}): Promise<string> {
+  const os = options.wsl ? 'linux' : process.platform
+  const platform = toBundledRipgrepPlatform(os, process.arch)
+  if (platform && !resolvedPaths.has(platform)) {
+    let found: string | null = null
+    for (const path of candidatePaths(platform)) {
+      found = await realpath(path).catch(() => null)
+      if (found) {
+        break
+      }
+    }
+    resolvedPaths.set(platform, found)
   }
+  return (platform && resolvedPaths.get(platform)) ?? missingRipgrepCommand(os, platform)
+}
+
+function missingRipgrepCommand(os: string, platform: BundledRipgrepPlatform | null): string {
   if (!isPackagedApp()) {
     return PATH_RIPGREP_COMMAND
   }

@@ -1,3 +1,4 @@
+import { cn } from '@/lib/class-names'
 import React from 'react'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import type { AppState } from '@/store/types'
@@ -146,7 +147,13 @@ export function renderFolderWorkspaceOption(args: {
       onClickCapture={ctx.onRowClickCapture}
       onPointerDown={(event) => ctx.onRowPointerDown(event, folderWorktree, folderWorktreeIdentity)}
     >
-      <div className="relative" style={{ paddingLeft: surfaceInset, paddingRight: frame?.right }}>
+      <div
+        className={cn(
+          'relative',
+          ctx.groupBy === 'repo' && '[&_[data-worktree-card-surface]]:py-0.5'
+        )}
+        style={{ paddingLeft: surfaceInset, paddingRight: frame?.right }}
+      >
         <WorktreeCard
           worktree={folderWorktree}
           repo={undefined}
@@ -155,7 +162,7 @@ export function renderFolderWorkspaceOption(args: {
           // A child-active folder looks active without the active card's side effects.
           isActiveSurface={lineage?.childIsActive === true || isActiveWorktree}
           isCurrentWorktree={ctx.currentWorktreeId === folderWorktree.id}
-          contentIndent={cardContentIndent}
+          contentIndent={cardContentIndent + (ctx.groupBy === 'repo' ? 28 : 0)}
           flushSurface
           nativeDragEnabled={false}
           onImmediateActivate={activationDisabled ? undefined : ctx.onImmediateActivate}

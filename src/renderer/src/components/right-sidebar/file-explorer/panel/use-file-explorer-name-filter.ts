@@ -23,10 +23,16 @@ type UseFileExplorerNameFilterResult = {
 
 export function useFileExplorerNameFilter({
   isFilesViewActive,
-  activeWorktreeId
+  activeWorktreeId,
+  displayRootPath,
+  worktreePath,
+  refreshRevision
 }: {
   isFilesViewActive: boolean
   activeWorktreeId: string | null
+  displayRootPath: string | null
+  worktreePath: string | null
+  refreshRevision: number
 }): UseFileExplorerNameFilterResult {
   const [nameFilterQuery, setNameFilterQuery] = useState('')
   const [nameFilterCollapsedPaths, setNameFilterCollapsedPaths] = useState<Set<string>>(
@@ -49,6 +55,8 @@ export function useFileExplorerNameFilter({
   const nameFilterFiles = useRuntimeFileListForWorktree({
     enabled: hasNameFilter && !nameFilterQueryTooLarge,
     worktreeId: activeWorktreeId,
+    directory: displayRootPath !== worktreePath ? displayRootPath : null,
+    refreshRevision,
     query: nameFilterQuery,
     hostFilterWhenCapped: true
   })

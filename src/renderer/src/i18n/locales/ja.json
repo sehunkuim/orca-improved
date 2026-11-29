@@ -8078,7 +8078,13 @@
           "d2b4ddbea0": "Orca Mobile ボタンを表示",
           "657a7230a2": "IDE フォント",
           "95a5581f66": "閉じるときにトレイへ最小化",
-          "e90c5d745a": "ウィンドウとサイドバー"
+          "e90c5d745a": "ウィンドウとサイドバー",
+          "workspaceSidebarPosition": {
+            "title": "ワークスペース一覧の位置",
+            "rowDescription": "ワークスペース一覧を配置する端を選びます。エクスプローラ、Agent、ソース管理は反対側の端に移動します。",
+            "left": "左",
+            "right": "右"
+          }
         },
         "AutoRenameBranchFromWorkSetting": {
           "1626524572": "Nautilus",
@@ -10298,7 +10304,17 @@
             "c29089716e": "Kimi 使用量",
             "96e32c1118": "MiniMax 使用量",
             "e8d2710689": "Muse 使用量",
-            "aff6e6afdf": "IDE フォント"
+            "aff6e6afdf": "IDE フォント",
+            "workspaceSidebarPosition": {
+              "title": "ワークスペース一覧の位置",
+              "description": "ワークスペース一覧を配置する端を選びます。エクスプローラ、Agent、ソース管理は反対側の端に移動します。",
+              "position": "位置",
+              "swap": "入れ替え",
+              "left": "左",
+              "right": "右",
+              "explorer": "エクスプローラ",
+              "layout": "レイアウト"
+            }
           }
         },
         "auto": {
@@ -15420,7 +15436,6 @@
             "showDetails": "詳細を表示",
             "moreSessionActions": "セッションのその他の操作",
             "moreActions": "その他の操作",
-            "noPreviewAvailable": "会話プレビューはありません",
             "dragToResume": "新規タブで再開するにはドラッグ",
             "userRole": "あなた",
             "agentRole": "Agent",
@@ -24452,6 +24467,7 @@
     }
   },
   "sessionHistory": {
+    "unavailableInWorkspace": "このワークスペースではセッションを再開できません。読み取り専用の記録も利用できません。",
     "status": {
       "checking": "確認中…",
       "error": "ステータスを確認できませんでした。再試行中…",
@@ -24555,12 +24571,10 @@
       "label": "エクスプローラーのルート",
       "full": "リポジトリのルート",
       "back": "{{path}} に戻る",
-      "searchScope": "検索範囲: ワークスペースのファイル",
       "retry": "再試行",
       "sparseStatus": "スパースチェックアウト",
       "scopeDetails": "スパースチェックアウトの範囲について",
       "scopeExplanation": "フォルダーの選択で変わるのは表示範囲です。チェックアウトされるファイルは変わりません。リポジトリルートには、ルートと親フォルダーにチェックアウトされたファイルも表示されます。",
-      "searchExplanation": "「名前」は表示中のフォルダーを絞り込みます。「内容」はワークスペース全体を検索します。スパースチェックアウトで除外されたファイルは検索されません。",
       "findInFolder": "{{path}} 内を検索",
       "folderLoadError": "このフォルダーを読み込めませんでした：",
       "emptyFolder": "このフォルダーにはファイルがありません"

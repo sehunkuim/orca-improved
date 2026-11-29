@@ -88,6 +88,7 @@ export function renderWorktreeItemRow(
       className={cn(
         // Why: don't transition 'transform' — it lags/flashes when TanStack Virtual repositions adjacent rows.
         'relative transition-[opacity,filter] duration-150 ease-out',
+        ctx.groupBy === 'repo' && '[&_[data-worktree-card-surface]]:py-0.5',
         ctx.worktreeDragState.draggingWorktreeId === worktreeIdentity &&
           // Why: the fixed drag preview is the affordance; a translucent source row would bleed through sticky headers/footers.
           'pointer-events-none opacity-0'
@@ -122,7 +123,7 @@ export function renderWorktreeItemRow(
         selectedWorktrees={isMultiSelected ? ctx.selectedWorktrees : undefined}
         nativeDragEnabled={false}
         isLineageDropTarget={Boolean(isLineageDropTarget)}
-        contentIndent={cardContentIndent}
+        contentIndent={cardContentIndent + (ctx.groupBy === 'repo' ? 28 : 0)}
         flushSurface
         activationRowKey={itemRow.rowKey}
         onImmediateActivate={ctx.onImmediateActivate}

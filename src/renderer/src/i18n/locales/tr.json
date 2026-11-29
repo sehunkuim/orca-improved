@@ -16514,7 +16514,6 @@
             "subagentTranscriptCount_one": "{{count}} alt ajan transkripti"
           },
           "AiVaultSessionRow": {
-            "noPreviewAvailable": "Konuşma önizlemesi yok",
             "recoverableBadge": "Kaydedilmedi",
             "dragToResume": "Yeni sekmede devam ettirmek için sürükleyin",
             "resumeInNewTab": "Yeni Sekmede Devam Ettir",
@@ -25195,6 +25194,7 @@
     }
   },
   "sessionHistory": {
+    "unavailableInWorkspace": "Bu oturum bu çalışma alanında sürdürülemiyor ve salt okunur konuşma kaydı kullanılamıyor.",
     "status": {
       "checking": "Kontrol ediliyor…",
       "error": "Durum kontrol edilemedi. Tekrar deneniyor…",
@@ -25430,12 +25430,10 @@
       "label": "Dosya Gezgini kökü",
       "full": "Repo kökü",
       "back": "{{path}} yoluna dön",
-      "searchScope": "Arama kapsamı: çalışma alanı dosyaları",
       "retry": "Tekrar dene",
       "sparseStatus": "Sparse checkout",
       "scopeDetails": "Sparse checkout kapsamı hakkında",
       "scopeExplanation": "Klasör seçici, çalışma alanına alınan dosyaları değil, gördüklerinizi değiştirir. Repo kökü, çalışma alanına alınan kök ve üst klasörlerdeki dosyaları içerir.",
-      "searchExplanation": "Adlar, görüntülediğiniz klasörü filtreler. İçerik, tüm çalışma alanında arama yapar. Sparse checkout dışında bırakılan dosyalar aranmaz.",
       "findInFolder": "{{path}} içinde bul",
       "folderLoadError": "Bu klasör yüklenemedi:",
       "emptyFolder": "Bu klasörde dosya yok"

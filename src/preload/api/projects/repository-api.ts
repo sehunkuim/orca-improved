@@ -1,3 +1,8 @@
+import type {
+  ExplorerFolder,
+  ExplorerFolderRequest,
+  ExplorerFolderResult
+} from '../../../shared/file-listing/explorer-folder'
 import type { GroupHookCheckResult } from '../../../shared/project/groups/project-group-hooks'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
 import type {
@@ -92,6 +97,9 @@ export type RepositoryApi = {
   }) => Promise<Repo>
   pickFolder: () => Promise<string | null>
   pickFolders: () => Promise<string[]>
+  pickExplorerFolder: () => Promise<ExplorerFolder | null>
+  readExplorerFolder: (args: ExplorerFolderRequest) => Promise<ExplorerFolderResult>
+  closeExplorerFolder: (token: string) => Promise<void>
   pickDirectory: () => Promise<string | null>
   clone: (args: CloneTargetArgs) => Promise<Repo>
   checkCloneTarget: (args: CloneTargetArgs) => Promise<CloneTargetCheck>

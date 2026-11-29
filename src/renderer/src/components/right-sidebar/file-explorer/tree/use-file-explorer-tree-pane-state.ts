@@ -275,6 +275,7 @@ export function useFileExplorerTreePaneState({
   })
 
   const nodeCommands = useFileExplorerNodeCommands({
+    displayRootPath,
     activeWorktreeId,
     worktreePath,
     activeRepo,

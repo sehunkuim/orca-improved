@@ -68,6 +68,7 @@ export function renderWorktreeSectionHeaderRow(
   const { headerDrag } = ctx
   const isRepoHeader = ctx.groupBy === 'repo' && row.repo !== undefined
   const isProjectGroupHeader = ctx.groupBy === 'repo' && row.projectGroup !== undefined
+  const isProjectHeader = isRepoHeader || isProjectGroupHeader
   const usesRootProjectDrag = Boolean(
     headerDrag.rootProjectHeaderKeys && (row.projectGroupDepth ?? 0) === 0
   )
@@ -167,8 +168,27 @@ export function renderWorktreeSectionHeaderRow(
     toggleSectionHeaderCollapse(event, collapseKey, ctx)
   // Why: repo/project/status/pinned share compact section chrome; flat "All" stays a simple label.
   const showHeaderCollapseAffordance =
-    row.count > 0 &&
-    (isRepoHeader || isProjectGroupHeader || headerWorkspaceStatus !== null || isPinnedHeader)
+    row.count > 0 && (isProjectHeader || headerWorkspaceStatus !== null || isPinnedHeader)
+  const collapseAffordance = showHeaderCollapseAffordance ? (
+    <div
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground',
+        isProjectHeader ? 'size-3.5' : 'size-5'
+      )}
+      data-repo-header-collapse-affordance=""
+      aria-hidden
+      onPointerDown={handleRepoHeaderCollapseAffordancePointerDown}
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        toggleHeader(event)
+      }}
+    >
+      <ChevronDown
+        className={cn('size-3.5 transition-transform', isHeaderCollapsed && '-rotate-90')}
+      />
+    </div>
+  ) : null
   return (
     <div
       key={vItem.key}
@@ -233,7 +253,8 @@ export function renderWorktreeSectionHeaderRow(
           data-workspace-status={headerWorkspaceStatus ?? undefined}
           data-workspace-pin-drop-target={isPinnedHeader ? '' : undefined}
           className={cn(
-            'group relative flex h-7 w-full items-center gap-1.5 pr-2 text-left transition-all',
+            'group relative flex w-full items-center gap-1.5 pr-2 text-left transition-all',
+            isProjectHeader ? 'h-6' : 'h-7',
             !(isDraggableRepoHeader || isDraggableProjectGroupHeader) && 'cursor-pointer',
             ctx.highlightedRevealRowKey === row.key &&
               'rounded-md bg-worktree-sidebar-accent ring-1 ring-worktree-sidebar-ring/50',
@@ -249,10 +270,9 @@ export function renderWorktreeSectionHeaderRow(
           )}
           style={{
             // Why: non-project headers like "All" are flat-list labels; don't reserve project hierarchy indent.
-            paddingLeft:
-              isRepoHeader || isProjectGroupHeader
-                ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
-                : WORKTREE_SECTION_HEADER_PADDING_LEFT
+            paddingLeft: isProjectHeader
+              ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
+              : WORKTREE_SECTION_HEADER_PADDING_LEFT
           }}
           onDragOver={
             isPinnedHeader
@@ -299,6 +319,7 @@ export function renderWorktreeSectionHeaderRow(
             }
           }}
         >
+          {isProjectHeader ? (collapseAffordance ?? <span className="size-3.5 shrink-0" />) : null}
           {/* Stretch the title’s grab area to row height; action attributes exclude buttons while padding still arms drag. */}
           <div
             data-repo-header-drag-handle={isDraggableRepoHeader ? '' : undefined}
@@ -342,23 +363,7 @@ export function renderWorktreeSectionHeaderRow(
           </div>
 
           <ProjectHeaderActions>
-            {showHeaderCollapseAffordance ? (
-              <div
-                className="flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
-                data-repo-header-collapse-affordance=""
-                aria-hidden
-                onPointerDown={handleRepoHeaderCollapseAffordancePointerDown}
-                onClick={(event) => {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  toggleHeader(event)
-                }}
-              >
-                <ChevronDown
-                  className={cn('size-3.5 transition-transform', isHeaderCollapsed && '-rotate-90')}
-                />
-              </div>
-            ) : null}
+            {!isProjectHeader && collapseAffordance}
 
             {isProjectGroupHeader && !row.repo && projectGroupIdForHeader ? (
               <ProjectGroupHeaderMenu

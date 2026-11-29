@@ -1,3 +1,4 @@
+import { WorkspaceSidebarPositionSetting } from '../WorkspaceSidebarPositionSetting'
 import type React from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -17,7 +18,8 @@ import { getLayoutEntries, getFollowSymlinkedDirectoriesEntry } from './appearan
 import {
   getSidebarEntries,
   getLeftSidebarAppearanceEntry,
-  getShowPinnedWorktreesInGroupsEntry
+  getShowPinnedWorktreesInGroupsEntry,
+  getWorkspaceSidebarPositionEntry
 } from './appearance-sidebar-search'
 import { getStatusBarToggles } from './appearance-status-bar-search'
 import {
@@ -140,6 +142,9 @@ export function AppearanceWindowSidebarSection({
           />
         </SearchableSetting>
       )}
+      <SearchableSetting {...getWorkspaceSidebarPositionEntry()} forceVisible={forceVisiblePrimary}>
+        <WorkspaceSidebarPositionSetting settings={settings} updateSettings={updateSettings} />
+      </SearchableSetting>
       <SearchableSetting
         title={leftSidebarAppearanceEntry.title}
         description={leftSidebarAppearanceEntry.description}

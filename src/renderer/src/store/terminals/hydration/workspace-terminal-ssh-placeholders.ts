@@ -55,6 +55,7 @@ export function addHydratedSshWorktreePlaceholders(
     const path = splitWorktreeIdForFilesystem(worktreeId)?.worktreePath ?? ''
     const displayName = path.split(/[/\\]/).pop() || path
     const placeholder: Worktree = {
+      sessionPlaceholder: true,
       id: worktreeId,
       repoId,
       ...placeholderOwner(repos, repoId),

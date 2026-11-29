@@ -1,6 +1,7 @@
 import type React from 'react'
 import type { RefObject } from 'react'
 import { useCallback, useMemo } from 'react'
+import { getRelativePathInsideRoot } from '@/lib/path'
 import { useAppStore } from '@/store/index'
 import { createNewTerminalTab } from '@/components/terminal/tab-lifecycle/terminal-tab-create'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -20,6 +21,7 @@ import type { LocalPathOpenOwner } from '@/lib/files/os-open/local-path-open-gua
 type UseFileExplorerNodeCommandsParams = {
   activeWorktreeId: string | null
   worktreePath: string | null
+  displayRootPath: string | null
   activeRepo: Repo | null
   containerRef: RefObject<HTMLDivElement | null>
   rowProjection: FileExplorerRowProjection
@@ -57,6 +59,7 @@ type UseFileExplorerNodeCommandsResult = {
 export function useFileExplorerNodeCommands({
   activeWorktreeId,
   worktreePath,
+  displayRootPath,
   activeRepo,
   containerRef,
   rowProjection,
@@ -143,11 +146,15 @@ export function useFileExplorerNodeCommands({
       if (!activeWorktreeId || !node.isDirectory) {
         return
       }
+      const relative = getRelativePathInsideRoot(node.path, displayRootPath)
+      if (relative === null) {
+        return
+      }
       showRightSidebarSearch({
-        includePattern: folderRelativePathToIncludeGlob(node.relativePath)
+        includePattern: folderRelativePathToIncludeGlob(relative)
       })
     },
-    [activeWorktreeId, showRightSidebarSearch]
+    [activeWorktreeId, displayRootPath, showRightSidebarSearch]
   )
 
   const handleAddFolderAsProject = useCallback(

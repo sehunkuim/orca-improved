@@ -92,6 +92,8 @@ export type WorkspaceStatusDefinition = {
 }
 
 export type Worktree = {
+  /** Renderer-only ownership row restored before the host catalog answers. */
+  sessionPlaceholder?: true
   id: string // `${repoId}::${path}`
   instanceId?: string
   /** Immutable host/instance identity. Optional while legacy rows migrate. */

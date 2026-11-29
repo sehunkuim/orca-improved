@@ -51,6 +51,11 @@ export function createReposApi(): NonNullable<Partial<PreloadApi>['repos']> {
     },
     pickFolder: () => Promise.resolve(null),
     pickFolders: () => Promise.resolve([]),
+    pickExplorerFolder: async () => null,
+    readExplorerFolder: async () => {
+      throw new Error('Reading a picked local folder requires the desktop app.')
+    },
+    closeExplorerFolder: async () => {},
     pickDirectory: () => Promise.resolve(null),
     clone: async ({ url, destination, folderName }) => {
       invalidateRuntimeWorktreeCaches()

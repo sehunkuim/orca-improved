@@ -5,6 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 
 type FileExplorerNameFilterProps = {
   query: string
+  view?: 'files' | 'search'
   scopeLabel?: string
   loading?: boolean
   onQueryChange: (value: string) => void
@@ -14,6 +15,7 @@ type FileExplorerNameFilterProps = {
 export function FileExplorerNameFilter({
   query,
   scopeLabel,
+  view = 'files',
   loading = false,
   onQueryChange,
   onClear
@@ -27,12 +29,16 @@ export function FileExplorerNameFilter({
       <ListFilter className="size-3.5 shrink-0 text-muted-foreground" />
       <input
         type="text"
-        data-explorer-query-input="files"
+        data-explorer-query-input={view}
         className="min-w-0 flex-1 bg-transparent py-1 text-xs text-foreground outline-none placeholder:text-muted-foreground"
-        aria-label={t(
-          'auto.components.right.sidebar.FileExplorerNameFilter.26fb73c6e3',
-          'Find files'
-        )}
+        aria-label={
+          view === 'search'
+            ? t(
+                'auto.components.right.sidebar.FileExplorerToolbar.c1f3f3ec70',
+                'Search file contents'
+              )
+            : t('auto.components.right.sidebar.FileExplorerNameFilter.26fb73c6e3', 'Find files')
+        }
         placeholder={
           scopeLabel
             ? t('fileExplorer.root.findInFolder', 'Find in {{path}}', { path: scopeLabel })

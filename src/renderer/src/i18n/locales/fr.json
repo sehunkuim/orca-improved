@@ -8705,7 +8705,13 @@
           "d2b4ddbea0": "Afficher le bouton Orca Mobile",
           "657a7230a2": "Police de l'IDE",
           "95a5581f66": "Réduire dans la zone de notification à la fermeture",
-          "e90c5d745a": "Fenêtre & barre latérale"
+          "e90c5d745a": "Fenêtre & barre latérale",
+          "workspaceSidebarPosition": {
+            "title": "Position de la liste des espaces de travail",
+            "rowDescription": "Choisissez le bord où placer la liste des espaces de travail. L'explorateur, les agents et le contrôle de code source passent sur le bord opposé.",
+            "left": "Gauche",
+            "right": "Droite"
+          }
         },
         "AutoRenameBranchFromWorkSetting": {
           "1626524572": "Nautilus",
@@ -10936,7 +10942,17 @@
             "c29089716e": "Utilisation Kimi",
             "96e32c1118": "Utilisation MiniMax",
             "e8d2710689": "Utilisation de Muse",
-            "aff6e6afdf": "Police de l'IDE"
+            "aff6e6afdf": "Police de l'IDE",
+            "workspaceSidebarPosition": {
+              "title": "Position de la liste des espaces de travail",
+              "description": "Choisissez le bord où placer la liste des espaces de travail. L'explorateur, les agents et le contrôle de code source passent sur le bord opposé.",
+              "position": "position",
+              "swap": "inverser",
+              "left": "gauche",
+              "right": "droite",
+              "explorer": "explorateur",
+              "layout": "disposition"
+            }
           }
         },
         "auto": {
@@ -16121,7 +16137,6 @@
             "subagentTranscriptCount_many": "{{count}} transcripts de sous-agents"
           },
           "AiVaultSessionRow": {
-            "noPreviewAvailable": "Aucun aperçu de conversation disponible",
             "recoverableBadge": "Non enregistré",
             "dragToResume": "Glissez pour reprendre dans un nouvel onglet",
             "resumeInNewTab": "Reprendre dans un nouvel onglet",
@@ -25200,6 +25215,7 @@
     }
   },
   "sessionHistory": {
+    "unavailableInWorkspace": "Cette session ne peut pas reprendre dans cet espace de travail et aucune transcription en lecture seule n’est disponible.",
     "status": {
       "checking": "Vérification…",
       "error": "Impossible de vérifier l'état. Nouvelle tentative…",
@@ -25305,12 +25321,10 @@
       "label": "Racine de l’explorateur",
       "full": "Racine du dépôt",
       "back": "Revenir à {{path}}",
-      "searchScope": "Portée : fichiers de l’espace de travail",
       "retry": "Réessayer",
       "sparseStatus": "Extraction partielle",
       "scopeDetails": "À propos de la portée de l’extraction partielle",
       "scopeExplanation": "Le sélecteur de dossiers change l’affichage, pas les fichiers extraits. La racine du dépôt inclut les fichiers extraits à la racine et dans les dossiers parents.",
-      "searchExplanation": "Noms filtre le dossier affiché. Contenu recherche dans tout l’espace de travail. Les fichiers exclus de l’extraction partielle ne sont pas recherchés.",
       "findInFolder": "Rechercher dans {{path}}",
       "folderLoadError": "Impossible de charger ce dossier :",
       "emptyFolder": "Aucun fichier dans ce dossier"

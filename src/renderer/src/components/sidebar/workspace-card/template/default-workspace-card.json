@@ -126,7 +126,6 @@
                     },
                     {
                       "el": "Row",
-                      "when": "vars.newStyle",
                       "props": { "keep": true, "align": "center", "gap": "sm", "inset": "end" },
                       "children": [{ "el": "TitleStatus" }]
                     }

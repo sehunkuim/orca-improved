@@ -5,7 +5,8 @@ import {
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import { isAntigravityReferenceSession } from '../../../../../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import type { AiVaultSubagentResumeActions } from './AiVaultSessionSubagents'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
+import { openHistorySessionInCurrentWorkspace } from '../session-actions/open-history-session-in-current-workspace'
 import type React from 'react'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { cn } from '@/lib/class-names'
@@ -21,7 +22,6 @@ import type {
 import type { AiVaultResumeStartup } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-startup'
 import { useTranslate } from '@/i18n/use-translate'
 import { SessionInlineDetails } from './AiVaultSessionDetails'
-import { latestSessionConversationTurn } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-display'
 import { SessionActionMenuItems } from './AiVaultSessionActionMenuItems'
 import { SessionRowTrailingActions } from './SessionRowTrailingActions'
 import { aiVaultSessionDeleteBlockedReason } from '../session-actions/ai-vault-session-deletability'
@@ -29,9 +29,9 @@ import { useAiVaultSessionDeleteHost } from '../session-actions/ai-vault-session
 import type { AiVaultSessionResumeActions } from '../session-actions/ai-vault-session-resume'
 import type { AiVaultSessionWorktreeInfo } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-worktree'
 import {
-  conversationRoleLabel,
   getSessionDetailsId,
-  SessionMetadata
+  SessionMetadata,
+  SessionRowSummary
 } from './ai-vault-session-row-display'
 import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
 import type { AiVaultSearchHit } from '../../../../../../shared/ai-vault/search/ai-vault-search-types'
@@ -120,7 +120,6 @@ export function VaultSessionRow({
   const updatedAt = session.updatedAt ?? session.modifiedAt
   const { title, forked } = useAiVaultSessionDisplayTitle(session, originalPaneTarget)
   const detailsId = getSessionDetailsId(session.id)
-  const latestTurn = latestSessionConversationTurn(session)
   const deleteHost = useAiVaultSessionDeleteHost(session)
   const chatDeleteHostReason = useOrcaChatDeleteHostReason(session.executionHostId)
   // An Orca chat is deleted by the host that owns it; the agent's own transcript stays.
@@ -172,33 +171,58 @@ export function VaultSessionRow({
     [draggable, realHomeResumeStartup, session, resumeStartup, title]
   )
 
+  const [openNotice, setOpenNotice] = useState<string | null>(null)
+  const openChat = (): void => {
+    if (onPick) {
+      onPick()
+      return
+    }
+    setOpenNotice(null)
+    void openHistorySessionInCurrentWorkspace(session, {
+      searchHit,
+      hasOriginalPane: Boolean(originalPaneTarget || liveState)
+    }).then(setOpenNotice, () =>
+      setOpenNotice(
+        t(
+          'auto.components.right.sidebar.AiVaultPanel.resumeInChatFailed',
+          'Could not resume this session in a new chat.'
+        )
+      )
+    )
+  }
+
   const body = (
     <div
       className={cn(
-        'group/session-row flex w-full min-w-0 cursor-pointer flex-col border-b border-sidebar-border px-3 py-2 text-left transition-colors hover:bg-sidebar-accent/55',
-        !detailsExpanded && 'min-h-[98px]'
+        'group/session-row flex min-h-8 w-full min-w-0 cursor-pointer flex-col justify-center border-b border-sidebar-border px-3 py-1 text-left transition-colors hover:bg-sidebar-accent/55'
       )}
       onClick={(event) => {
-        // Ignore portaled React clicks outside the row DOM so menu actions cannot expand the row.
+        // Ignore portaled React clicks outside the row DOM so menu actions cannot open the chat.
         const target = event.target
         if (target instanceof Node && !event.currentTarget.contains(target)) {
           return
         }
-        if (onPick) {
-          onPick()
-        } else {
-          onToggleDetails()
-        }
+        openChat()
       }}
     >
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1">
         <div
           className={cn(
             'min-w-0 text-[13px] font-medium leading-5 text-foreground',
-            // Only the title drags; previews/details retain normal text selection.
+            // Only the title drags; details retain normal text selection.
             draggable && 'cursor-grab active:cursor-grabbing',
             detailsExpanded ? 'line-clamp-2 [overflow-wrap:anywhere]' : 'line-clamp-1'
           )}
+          role="button"
+          tabIndex={onPick ? undefined : 0}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              if (!event.repeat) {
+                openChat()
+              }
+            }
+          }}
           draggable={draggable}
           title={
             !draggable
@@ -244,50 +268,47 @@ export function VaultSessionRow({
           actionsHidden={Boolean(onPick)}
         />
       </div>
-      {searchHit ? <AiVaultSearchEvidence hit={searchHit} /> : null}
-      {!detailsExpanded && !searchHit ? (
-        <div className="mt-0.5 min-w-0 line-clamp-2 text-[12px] leading-4 text-muted-foreground">
-          {latestTurn ? (
-            <>
-              <span className="font-medium text-foreground/80">
-                {conversationRoleLabel(latestTurn.role, t)}
-              </span>
-              <span>: {latestTurn.text}</span>
-            </>
-          ) : (
-            t(
-              'auto.components.right.sidebar.AiVaultSessionRow.noPreviewAvailable',
-              'No conversation preview available'
-            )
-          )}
-        </div>
+      {openNotice ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {openNotice}
+        </p>
       ) : null}
-      <SessionMetadata
-        session={session}
-        liveState={liveState}
-        updatedAt={updatedAt}
-        worktreeInfo={worktreeInfo}
-        vaultScope={vaultScope}
-        sourceHostLabel={sourceHostLabel}
-      />
       {detailsExpanded ? (
-        <SessionInlineDetails
-          id={detailsId}
+        <>
+          {searchHit ? <AiVaultSearchEvidence hit={searchHit} /> : null}
+          <SessionMetadata
+            session={session}
+            liveState={liveState}
+            updatedAt={updatedAt}
+            worktreeInfo={worktreeInfo}
+            vaultScope={vaultScope}
+            sourceHostLabel={sourceHostLabel}
+          />
+          <SessionInlineDetails
+            id={detailsId}
+            session={session}
+            worktreeInfo={worktreeInfo}
+            vaultScope={vaultScope}
+            resumeActions={resumeActions}
+            onResumeInWorktree={onResumeInWorktree}
+            onResumeInNewTab={onResumeInNewTab}
+            subagentResume={onPick ? null : subagentResume}
+            onContinueInNewSession={onContinueInNewSession}
+            onResumeInNewChat={onResumeInNewChat}
+            onResumeInNewCli={onResumeInNewCli}
+            // The unsaved notice's "open the log" hint needs the button the picker hides.
+            onOpenLog={onPick ? undefined : onOpenLog}
+            actionsHidden={Boolean(onPick)}
+          />
+        </>
+      ) : (
+        <SessionRowSummary
           session={session}
+          updatedAt={updatedAt}
           worktreeInfo={worktreeInfo}
-          vaultScope={vaultScope}
-          resumeActions={resumeActions}
-          onResumeInWorktree={onResumeInWorktree}
-          onResumeInNewTab={onResumeInNewTab}
-          subagentResume={onPick ? null : subagentResume}
-          onContinueInNewSession={onContinueInNewSession}
-          onResumeInNewChat={onResumeInNewChat}
-          onResumeInNewCli={onResumeInNewCli}
-          // The unsaved notice's "open the log" hint needs the button the picker hides.
-          onOpenLog={onPick ? undefined : onOpenLog}
-          actionsHidden={Boolean(onPick)}
+          sourceHostLabel={sourceHostLabel}
         />
-      ) : null}
+      )}
     </div>
   )
   if (onPick) {

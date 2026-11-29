@@ -234,8 +234,8 @@
   inherits: false;
 }
 
-/* Why: only the docked board sheets read their right edge; don't restyle their subtrees on every resize. */
-@property --workspace-board-right-edge {
+/* Why: only the workspace board sheet reads the available width; don't restyle the board subtree on every resize. */
+@property --workspace-board-content-width {
   syntax: '*';
   inherits: false;
 }

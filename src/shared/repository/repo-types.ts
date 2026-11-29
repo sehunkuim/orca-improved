@@ -42,6 +42,8 @@ export type WorktreeVisibilityDefaults = {
 }
 
 export type Repo = {
+  /** Renderer-only ownership row restored before the host catalog answers. */
+  sessionPlaceholder?: true
   id: string
   path: string
   displayName: string

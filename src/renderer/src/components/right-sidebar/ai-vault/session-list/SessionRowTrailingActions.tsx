@@ -224,35 +224,37 @@ export function SessionRowTrailingActions({
           ) : null}
         </div>
       )}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            aria-label={t(
-              'auto.components.right.sidebar.AiVaultSessionRow.toggleSessionDetails',
-              '{{value0}} session details',
-              { value0: agentLabel(session.agent) }
-            )}
-            aria-expanded={detailsExpanded}
-            aria-controls={detailsId}
-            draggable={false}
-            onClick={(event) => {
-              event.stopPropagation()
-              onToggleDetails()
-            }}
-            data-testid="ai-vault-session-toggle-details"
-          >
-            <ChevronDown
-              className={cn('size-3.5 transition-transform', detailsExpanded && 'rotate-180')}
-            />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
-          {detailsTooltip}
-        </TooltipContent>
-      </Tooltip>
+      {actionsHidden ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t(
+                'auto.components.right.sidebar.AiVaultSessionRow.toggleSessionDetails',
+                '{{value0}} session details',
+                { value0: agentLabel(session.agent) }
+              )}
+              aria-expanded={detailsExpanded}
+              aria-controls={detailsId}
+              draggable={false}
+              onClick={(event) => {
+                event.stopPropagation()
+                onToggleDetails()
+              }}
+              data-testid="ai-vault-session-toggle-details"
+            >
+              <ChevronDown
+                className={cn('size-3.5 transition-transform', detailsExpanded && 'rotate-180')}
+              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {detailsTooltip}
+          </TooltipContent>
+        </Tooltip>
+      ) : null}
       {actionsHidden ? null : (
         <DropdownMenu open={menuOpen} onOpenChange={handleMenuOpenChange}>
           <Tooltip>

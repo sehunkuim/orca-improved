@@ -1,3 +1,39 @@
+# Orca Improved
+
+Orca Improved는 [Orca](https://github.com/stablyai/orca)를 바탕으로 만든 커뮤니티 버전입니다. 프로젝트 목록과 탐색기의 위치를 바꿀 수 있고, 최근 활동 제목이 길어도 프로젝트 이름을 먼저 보여 줍니다.
+
+This community customization builds on upstream commit [e256c787191](https://github.com/stablyai/orca/commit/e256c787191113d8715d3422644f0acede31ab3b) and retains the [MIT license](LICENSE).
+
+- In Appearance, choose **Workspace List Position**. Explorer, Agents and Source Control move to the opposite edge. Panel toggles and resize handles follow their panels.
+- Compact project rows put the project name first and truncate recent activity as space runs out. Project group headers use a smaller leading disclosure control.
+- From session history, open eligible conversations in the selected workspace. When resuming is unavailable, Orca can show a read-only transcript on the same host.
+- Focus an explorer folder to narrow file-name and content searches. On desktop, the folder picker also supports read-only browsing of a local folder.
+- Restored remote sessions retain their ownership while provisional rows stay hidden until the host confirms the workspace.
+
+### Sidebar examples
+
+These headless component fixtures use the production position setting, workspace card and explorer controls with synthetic project and activity data.
+
+![Workspace list on the left. Atlas Studio stays visible beside a truncated activity title. The explorer searches src/components on the right.](docs/assets/orca-improved/workspace-left.png)
+
+![Workspace list on the right. The scoped explorer and its file search field move to the left.](docs/assets/orca-improved/workspace-right.png)
+
+### Run from source
+
+Install Node.js 24, pnpm 12.18.0, the Bun version in [config/.bun-version](config/.bun-version), Python 3 and your platform's native build tools. See the [development setup](.github/CONTRIBUTING.md#local-setup) for prerequisites.
+
+```sh
+git clone https://github.com/sehunkuim/orca-improved.git
+cd orca-improved
+pnpm install --frozen-lockfile
+pnpm -C mobile install --frozen-lockfile
+pnpm dev
+```
+
+Run `pnpm build` to build from source. The upstream overview and links follow.
+
+---
+
 <h1 align="center">
   <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>

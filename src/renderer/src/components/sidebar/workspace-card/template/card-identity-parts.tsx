@@ -1,7 +1,12 @@
 import React from 'react'
 import { DetachedHeadBadge } from '@/components/source-control/DetachedHeadBadge'
 import { useWslHostDistro, WslHostMark } from '@/components/wsl-host-mark/WslHostMark'
-import { getWorktreeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
+import {
+  getWorktreeExecutionHostId,
+  parseExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
 import CacheTimer from '../activity/CacheTimer'
 import { TruncatedSidebarLabel } from '../../../ui/truncated-sidebar-label'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
@@ -27,6 +32,7 @@ import {
   useWorktreeCardRolledUpUnread,
   WorktreeCardTitleStatus
 } from '../surface/worktree-card-title-status'
+import { WorkspaceRecentActivity } from '../surface/WorkspaceRecentActivity'
 import { cardElement } from './card-template-compiler'
 
 type Card = WorktreeCardController
@@ -45,7 +51,7 @@ function CardTitle({
   const { affiliateListMode, worktree } = card
   // Bold and the unread dot are one signal: any unread the card speaks for, its own or a hidden one.
   const rolledUpUnread = useWorktreeCardRolledUpUnread()
-  return (
+  const title = (
     <WorktreeTitleInlineRename
       displayName={card.visibleCardTitle}
       disabled={card.isDeleting || affiliateListMode}
@@ -62,6 +68,66 @@ function CardTitle({
       }
       onBeginEditingConsumed={
         affiliateListMode ? undefined : () => card.setRenamingWorktreeId(null)
+      }
+    />
+  )
+  if (!showsCompactProjectActivity(card) || card.titleRenaming) {
+    return title
+  }
+  return (
+    <div className="grid min-w-0 auto-cols-fr grid-flow-col grid-cols-[minmax(0,max-content)] items-center gap-1.5">
+      {title}
+      <WorkspaceRecentActivity worktree={worktree} />
+    </div>
+  )
+}
+
+function showsCompactProjectActivity(card: Card): boolean {
+  return card.flushSurface && !card.affiliateListMode && !card.compactLine
+}
+
+function CardTitleEnd({ card }: { card: Card }): React.JSX.Element | null {
+  return showsCompactProjectActivity(card) ? (
+    <CardProjectHost card={card} />
+  ) : (
+    <WorktreeCardTitleStatus />
+  )
+}
+
+function CardProjectHost({ card }: { card: Card }): React.JSX.Element {
+  const t = useTranslate()
+  const host = parseExecutionHostId(getWorktreeExecutionHostId(card.worktree, card.repo))
+  const hostName = useAppStore((state) => {
+    if (host?.kind === 'runtime') {
+      return state.runtimeEnvironments.find((environment) => environment.id === host.environmentId)
+        ?.name
+    }
+    if (host?.kind === 'ssh') {
+      return (
+        state.sshTargetLabels.get(host.targetId) ?? state.removedSshTargetLabels.get(host.targetId)
+      )
+    }
+    return undefined
+  })
+  const label =
+    card.runtimeHostLabel ||
+    card.sshTargetLabel ||
+    hostName ||
+    (host?.kind === 'local'
+      ? t('sidebar.workspaceRecentActivity.local', 'Local')
+      : host?.kind === 'ssh'
+        ? 'SSH'
+        : t('sidebar.workspaceRecentActivity.remote', 'Remote'))
+  return (
+    <WorktreeCardTitleStatus
+      trailing={
+        <span
+          data-worktree-card-host=""
+          className="max-w-24 shrink-0 truncate text-3xs text-muted-foreground"
+          title={label}
+        >
+          {label}
+        </span>
       }
     />
   )
@@ -105,7 +171,7 @@ export const CARD_IDENTITY_PARTS = {
   Title: part(['dimWhenRead', 'tooltip'], (props, _children, card) => (
     <CardTitle props={props} card={card} />
   )),
-  TitleStatus: part([], () => <WorktreeCardTitleStatus />),
+  TitleStatus: part([], (_props, _children, card) => <CardTitleEnd card={card} />),
   RepoChip: part(['hasHoverDetails'], (props, _children, card) =>
     card.repo ? (
       <WorktreeCardRepoChip

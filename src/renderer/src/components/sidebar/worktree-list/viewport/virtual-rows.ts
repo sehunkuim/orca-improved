@@ -45,7 +45,7 @@ export function estimateRenderRowSize(
   }
   if (row?.type === 'header') {
     return (
-      GROUP_HEADER_ROW_HEIGHT +
+      (row.repo || row.projectGroup ? 24 : GROUP_HEADER_ROW_HEIGHT) +
       6 +
       (shouldUseHeaderTopSpacing({
         rows,

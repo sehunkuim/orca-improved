@@ -170,23 +170,32 @@ export function useWorktreeCardLineageLaneStatus(): WorktreeStatus | null {
   return useContext(TitleStatusContext)?.lineageStatus ?? null
 }
 
-/** The title row's right edge: a pill per loud status the card speaks for, then the time. */
-export function WorktreeCardTitleStatus(): React.JSX.Element | null {
-  const status = useContext(TitleStatusContext)
+function WorktreeCardClock({ status }: { status: TitleStatus }): React.JSX.Element {
   const now = useNow(30_000)
+  return status.offline ? (
+    <WorktreeCardSlot signal={{ kind: 'offline' }} now={now} />
+  ) : (
+    <WorktreeCardTitleTime exceptions={status.exceptions} at={status.at} now={now} />
+  )
+}
+
+/** The title row's right edge keeps its attention pills alongside the supplied label. */
+export function WorktreeCardTitleStatus({
+  trailing
+}: { trailing?: React.JSX.Element } = {}): React.JSX.Element | null {
+  const status = useContext(TitleStatusContext)
   if (!status) {
-    return null
-  }
-  if (status.offline) {
-    return <WorktreeCardSlot signal={{ kind: 'offline' }} now={now} />
+    return trailing ?? null
   }
   return (
     <>
-      <WorktreeCardTitlePills
-        exceptions={status.exceptions}
-        resolveTargets={status.resolveTargets}
-      />
-      <WorktreeCardTitleTime exceptions={status.exceptions} at={status.at} now={now} />
+      {!status.offline && (
+        <WorktreeCardTitlePills
+          exceptions={status.exceptions}
+          resolveTargets={status.resolveTargets}
+        />
+      )}
+      {trailing ?? <WorktreeCardClock status={status} />}
     </>
   )
 }

@@ -34,6 +34,9 @@ export const reposApi = {
 
   pickFolders: () => ipcRenderer.invoke('repos:pickFolders'),
 
+  pickExplorerFolder: () => ipcRenderer.invoke('repos:pickExplorerFolder'),
+  readExplorerFolder: (args) => ipcRenderer.invoke('repos:readExplorerFolder', args),
+  closeExplorerFolder: (token) => ipcRenderer.invoke('repos:closeExplorerFolder', token),
   pickDirectory: () => ipcRenderer.invoke('repos:pickDirectory'),
 
   clone: (args) => ipcRenderer.invoke('repos:clone', args),

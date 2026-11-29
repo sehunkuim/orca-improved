@@ -9,6 +9,9 @@ import RepoBadgeLabel from '@/components/repo/RepoBadgeLabel'
 import { AgentStateDot, type AgentDotState } from '@/components/agent/status/AgentStateDot'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 
+import { useAppStore } from '@/store/index'
+import { getTranslatedExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
+import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useRepoById } from '@/store/repos/use-repository-catalog'
 import { resolveRepoBadgeColor } from '../../../../../../shared/repository/appearance/repo-badge-color'
 import { splitWorktreeIdForFilesystem } from '../../../../../../shared/worktree/id'
@@ -34,6 +37,62 @@ import type { AiVaultSessionWorktreeInfo } from '../../../../../../shared/ai-vau
 
 export function getSessionDetailsId(sessionId: string): string {
   return `ai-vault-session-details-${sessionId.replace(/[^A-Za-z0-9_-]/g, '-')}`
+}
+
+export function SessionRowSummary({
+  session,
+  updatedAt,
+  worktreeInfo,
+  sourceHostLabel
+}: {
+  session: AiVaultSession
+  updatedAt: string
+  worktreeInfo: AiVaultSessionWorktreeInfo | null
+  sourceHostLabel?: string
+}): React.JSX.Element {
+  const t = useTranslate()
+  const host = parseExecutionHostId(session.executionHostId)
+  const hostName = useAppStore((state) => {
+    if (host?.kind === 'ssh') {
+      return (
+        state.sshTargetLabels.get(host.targetId) ?? state.removedSshTargetLabels.get(host.targetId)
+      )
+    }
+    if (host?.kind === 'runtime') {
+      return state.runtimeEnvironments.find((environment) => environment.id === host.environmentId)
+        ?.name
+    }
+    return undefined
+  })
+  const repoId = worktreeInfo?.worktreeId
+    ? (splitWorktreeIdForFilesystem(worktreeInfo.worktreeId)?.repoId ?? null)
+    : null
+  const repo = useRepoById(repoId)
+  const projectName = repo?.displayName ?? worktreeInfo?.label
+  const remoteName = host?.kind !== 'local' ? (hostName ?? sourceHostLabel) : undefined
+  const location =
+    remoteName && projectName && remoteName !== projectName
+      ? `${remoteName} / ${projectName}`
+      : (remoteName ?? projectName ?? getTranslatedExecutionHostLabel(host?.id, t))
+  const agentName = session.agent === 'claude' ? 'Claude Code' : agentLabel(session.agent)
+
+  return (
+    <div
+      data-ai-vault-session-summary=""
+      className="flex min-w-0 items-center gap-1.5 text-2xs leading-4 text-muted-foreground"
+    >
+      <span className="flex shrink-0 items-center gap-1">
+        <AgentIcon agent={session.agent} size={12} />
+        {agentName}
+      </span>
+      <span aria-hidden="true">·</span>
+      <SessionTime value={updatedAt} />
+      <span aria-hidden="true">·</span>
+      <span className="min-w-0 truncate" title={location}>
+        {location}
+      </span>
+    </div>
+  )
 }
 
 export function SessionMetadata({

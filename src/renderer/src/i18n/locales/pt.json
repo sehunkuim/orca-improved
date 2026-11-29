@@ -1088,6 +1088,7 @@
     "zoom": "Zoom"
   },
   "sessionHistory": {
+    "unavailableInWorkspace": "Não é possível retomar esta sessão neste espaço de trabalho e não há uma transcrição disponível para leitura.",
     "status": {
       "checking": "Verificando…",
       "error": "Não foi possível verificar o status. Tentando novamente…",
@@ -12560,7 +12561,6 @@
             "transcriptsSkippedCount_many": "{{count}} transcrições ignoradas"
           },
           "AiVaultSessionRow": {
-            "noPreviewAvailable": "Nenhuma pré-visualização de conversa disponível",
             "recoverableBadge": "Não salva",
             "dragToResume": "Arraste para retomar em uma nova aba",
             "resumeInNewTab": "Retomar em Nova Aba",
@@ -25851,12 +25851,10 @@
       "label": "Raiz do explorador",
       "full": "Raiz do repositório",
       "back": "Voltar para {{path}}",
-      "searchScope": "Escopo da busca: arquivos do espaço de trabalho",
       "retry": "Tentar novamente",
       "sparseStatus": "Checkout esparso",
       "scopeDetails": "Sobre o escopo do checkout esparso",
       "scopeExplanation": "O seletor de pastas altera o que você vê, não quais arquivos estão no checkout. A raiz do repositório inclui os arquivos da raiz e das pastas ancestrais que estão no checkout.",
-      "searchExplanation": "Nomes filtra a pasta que você está visualizando. Conteúdo pesquisa em todo o espaço de trabalho. Arquivos omitidos pelo checkout esparso não são pesquisados.",
       "findInFolder": "Buscar em {{path}}",
       "folderLoadError": "Não foi possível carregar esta pasta:",
       "emptyFolder": "Nenhum arquivo nesta pasta"
